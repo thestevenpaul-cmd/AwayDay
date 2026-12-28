@@ -1,0 +1,12 @@
+PASS country, input errors, neutral sample, initial budget and arrival windows
+PASS 13 tabs and horizontal page fit at 375
+PASS 13 tabs and horizontal page fit at 768
+PASS 13 tabs and horizontal page fit at 1366
+PASS expense split, price override, ballot and local helper
+PASS PDF, CSV, ICS and UK summer/winter offsets
+PASS save, reload, restore, skip and undo
+PASS 31-day searches for all three objectives
+PASS small-instance brute-force cross-check
+PASS 51 fixtures × 3 kickoff inputs, final locked, no overlaps or visits outside modelled windows
+PASS closed-day relocation, HTML escaping and hotel return
+PASS late event, CSV formula guard, zero page errors and zero external requests

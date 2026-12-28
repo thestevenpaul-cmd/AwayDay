@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AwayDay • UK & Ireland</title>
+<meta name="description" content="Plan an offline city break, event or EURO 2028 itinerary across the UK and Ireland.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23093338' width='64' height='64' rx='14'/%3E%3Cpath d='M15 48L48 15M18 15H48V45' stroke='%23d7ff75' stroke-width='7' fill='none'/%3E%3C/svg%3E">
+<!-- STYLES --><body>
+
+<header><div><span class="brand"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21L20 4M5 4H20V19" fill="none" stroke="#cefa82" stroke-width="3"/></svg> Away<i>Day</i></span><small>UK &amp; Ireland &nbsp; · &nbsp; Offline planner</small><button id="change" class="primary" hidden>Change trip</button></div></header>
+<main>
+<div id="home">
+<div class="poster">
+<div class="posterTop"><small>FIELD GUIDE &nbsp; / &nbsp; UK + IRELAND</small><span id="port">HOME</span></div>
+<div><h1>Match day.<br><em>Days away.</em></h1>
+<p>Build a trip around a fixture, a concert or a few days off. Explore eight cities at your own pace.</p>
+<button id="sample" type="button">Preview a sample trip &nbsp; →</button></div>
+<div class="caption">01 &nbsp; / &nbsp; Tower Bridge, London &nbsp; · &nbsp; <a href="https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg" target="_blank" rel="noopener noreferrer">Fuzzypiggy</a> · <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></div></div>
+<form id="intro" novalidate><div id="welcome">
+<small>01 / 02 &nbsp; · &nbsp; Travel profile</small>
+<h2>What makes a great trip?</h2>
+<p>Pick your interests. We’ll use them to build your days around matches and events.</p>
+<div id="interests" class="chips"></div>
+<label>How busy should each day feel?<select id="speed"><option value="1">Relaxed · one visit</option><option value="2" selected>Balanced · up to two</option><option value="3">Packed · up to three</option></select></label>
+<div class="row"><label>Food preference<select id="food"><option>Local favourites</option><option>Vegetarian</option><option>Vegan</option><option>Halal</option><option>Indian</option><option>Italian</option><option>Street food</option></select></label>
+<label>Travellers<input id="party" required type="number" value="1" min="1" max="20"></label></div>
+<label>Meal budget<select id="meal"><option>Budget</option><option selected>Mid-range</option><option>Fine dining</option></select></label>
+<label><input type="checkbox" id="autoPick" checked> Add visits that fit my time and budget</label>
+<p class="muted" id="quizNote"></p>
+<button class="dark full" type="button" id="next">Continue to departure →</button>
+<div id="library"></div></div>
+<div id="departure" hidden><button type="button" onclick="step(false)">← Travel profile &nbsp; · &nbsp; 02 / 02</button>
+
+<h2>Where are you travelling from?</h2>
+<label>Departure country<select id="country" required></select></label>
+<div class="row"><label>Airport code (IATA)<input id="airport" placeholder="e.g. DXB" required minlength="3" maxlength="3" pattern="[A-Za-z]{3}" list="airports" style="text-transform:uppercase"></label>
+<label>Currency<select id="currency"></select></label></div>
+<datalist id="airports"></datalist><p class="muted">Type any three-letter airport code. Check it matches your country.</p>
+<div class="flex"><label>Exchange rate · 1 GBP equals<input id="fx" type="number" min=".000001" step="any" required></label></div>
+<p id="fxnote" class="muted" role="status"></p>
+<label>Trip style<select id="mode"><option value="euro">EURO 2028 + sightseeing</option><option value="city">City break · no football</option><option value="event">My events · concerts, sport & more</option></select></label>
+<div id="fan"><label>Favourite team<select id="team"></select></label>
+<p class="muted" id="scenario"></p></div>
+<label>Total budget per person <span id="unit"></span><input id="budget" max="1000000000000" type="number" min=".01" step="any" required></label>
+<p class="warn" role="alert" id="feedback">Download this file and open it in Chrome or Edge if this message stays visible. The planner needs JavaScript.</p>
+<button type="button" id="createTrip" class="dark full">Build my trip →</button><button type="button" class="full" style="margin-top:10px" id="demo">Try a neutral trip from Dubai</button>
+</div></form></div>
+<div id="work" hidden><div class="flex"><h2 id="heading"></h2><span id="source" class="tag"></span></div>
+<button id="settingsToggle" aria-expanded="false" onclick="toggleSettings()">Trip settings &amp; filters +</button><div class="layout"><aside id="settings" class="box">
+<div class="flex"><h3>Trip settings</h3><button id="reset">Reset</button></div>
+<div class="settings">
+<div><label id="limitLabel">Budget per person<input type="number" id="limit" max="1000000000000" min=".01" step="any"></label>
+<div id="football">
+<label>Earliest match<input type="date" id="start" min="2028-06-09" max="2028-07-09" value="2028-06-09"></label>
+<label>Latest match<input type="date" id="end" min="2028-06-09" max="2028-07-09" value="2028-07-09"></label>
+<label>Maximum days<input type="number" id="days" value="10" min="1" max="31"></label>
+<label id="minimum">Minimum team games<select id="minGames"><option value="0">As many as possible</option><option>1</option><option>2</option><option>3</option></select></label>
+<label><input type="checkbox" id="ko"> Require a knockout match</label>
+<details><summary>Venues</summary><div id="venues"></div></details>
+<details><summary>Stages</summary><div id="stages"></div></details><div id="undo"></div></div>
+<div id="other"><label>Destination<select id="town"></select></label><label>Arrival<input type="date" id="arrival"></label><label>Nights<input type="number" id="nights" min="1" max="31" value="3"></label>
+<div id="eventBox"><label>Event or activity<input id="eventName" maxlength="70" placeholder="Concert"></label><label>Local date & time<input id="when" type="datetime-local"></label><label>Admission<input id="admission" type="number" max="1000000000000" min="0" value="0" step="any"></label></div>
+<button id="add">Add stop</button><div id="saved"></div></div></div>
+<div><label>Flight allowance · both ways<input id="flights" type="number" max="1000000000000" min="0" step="any"></label>
+<label>Food & local travel / day<input id="daily" type="number" max="1000000000000" min="0" step="any"></label>
+<label>Visa & other fixed costs<input id="extra" type="number" max="1000000000000" min="0" step="any"></label>
+<p class="muted">Costs are per traveller. Set any allowance to zero to exclude it. Check entry requirements for your passport.</p>
+<button id="apply" class="dark full">Update itinerary</button></div></div></aside>
+<section id="output" tabindex="-1"></section></div>
+<footer>Optional external links need internet. Independent planner · All times local. Check travel connections and opening hours before booking. <a target="_blank" rel="noopener noreferrer" href="https://www.uefa.com/euro2028/">UEFA schedule</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.nationalrail.co.uk/">National Rail</a></footer>
+</div></main>
+<dialog id="modal"><div class="flex"><h3 id="quoteTitle"></h3><button onclick="$('modal').close()">Close</button></div><div id="quoteBody"></div></dialog>
+
+<!-- LOGIC -->
+<!-- NOTICES -->
+</body></html>
