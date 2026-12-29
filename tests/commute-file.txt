@@ -1,5 +1,0 @@
-PASS one hotel, two rail fares, transfer hours, More menu, map, calendar, mobile width
-PASS pdf outbound, return and airport
-PASS ics outbound, return and airport
-PASS csv outbound, return and airport
-PASS distant cities, alternating bases, lock, cutoff, knockout, hard budget, extra match, group fares and rooms, preferences, rest and free day

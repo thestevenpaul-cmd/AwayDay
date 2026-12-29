@@ -39,4 +39,27 @@ with sync_playwright() as w:
  }""")
  print('PASS reversal, short stay and repeated one-night penalties')
  assert not errors,errors
+ p.reload()
+ p.click('#sample')
+ signature="""()=>Object.values(plans).map(x=>[x.map(g=>[g.id,bed(g)]),changes(x),transfers(x),rounded(baseline(x))])"""
+ before=js(signature)
+ assert before[0][1]==7 and before[1][1]==2
+ assert js("automatic.size>0&&total(build(plans.count))>num('limit')/fx&&committedCost(plans.count)<=num('limit')/fx")
+ js("update()")
+ assert js(signature)==before
+ for party in (3,1,20,2):
+  p.fill('#guests',str(party))
+  p.press('#guests','Tab')
+  assert js('style.party')==party and js(signature)==before
+  assert '7 hotel changes' in p.inner_text('.cards')
+  assert js("total(items)*fx<=num('limit')+.001")
+ js("selectGoal('count');update()")
+ assert js(signature)==before and js("changes(current)===7&&total(items)*fx<=num('limit')+.001")
+ assert js("""()=>{const g=current[0],key=g.day+city(g.c),name=places[city(g.c)][2]
+ visits.set(key,new Set([name]));automatic.delete(JSON.stringify([key,name]))
+ const row=build(current).find(r=>r.kind==='sightseeing'&&r.start===g.day&&r.label===name)
+ overrides.set(row.key,{cost:4,source:'Manual entry'})
+ return Math.abs(committedCost(current)-baseline(current)-4)<.0001}""")
+ assert not errors,errors
+ print('PASS separate rooms 1/3/1/20/2 guests, repeated updates, four stable routes, budget and manual admission')
  b.close()

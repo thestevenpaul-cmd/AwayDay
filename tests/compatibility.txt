@@ -1,2 +1,0 @@
-PASS previous saved schema loads with defaults
-PASS share preview, saved trips and new controls persist

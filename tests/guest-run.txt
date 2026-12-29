@@ -1,3 +1,0 @@
-PASS guest count in setup and settings, odd room count, group and per-person rates
-PASS payer protection, guest limit and saved group size
-PASS reversal, short stay and repeated one-night penalties

@@ -8,8 +8,7 @@ const changes = (path, key = homeTown) =>
 const minutesBetween = (a, b) =>
   city(a) === city(b) ? 0 : Math.ceil(move(a, b)[0] * 12) * 5
 const nightRate = (c) =>
-  ((num('night' + city(c)) / fx) * Math.ceil(style.party / num('sharing'))) /
-  style.party
+  (num('night' + city(c)) / fx) * (Math.ceil(style.party / num('sharing')) / style.party)
 const spot = (t) => bases[t] || { name: t + ' centre', pos: centres[t] }
 const access = (t) => (bases[t] ? leg(bases[t].pos, centres[t], 1).minutes : 0)
 const airportMinutes = {
@@ -101,6 +100,18 @@ function transferScore(path, mode) {
       : n * 25 + t * 5
 }
 // For fixed fixtures retain non-dominated cost, time and move combinations per bed.
+// Only explicit visits and price edits constrain hotel comparison. Automatic
+// suggestions are added or trimmed by personalise() after selecting a route.
+function committedCost(path) {
+  return total(build(path).filter(r =>
+    r.kind !== 'sightseeing' || overrides.has(r.key) ||
+    !automatic.has(JSON.stringify([r.start + r.a, r.label]))
+  ))
+}
+function hotelChanges(path) {
+  const count = changes(path)
+  return count + ' hotel change' + (count === 1 ? '' : 's')
+}
 function alternatives(path) {
   let states = [{ path: [], cost: 0, time: 0, n: 0 }]
   for (const f of path) {
@@ -133,7 +144,7 @@ function alternatives(path) {
     .map((s) => ({
       ...s,
       price: baseline(s.path),
-      actual: total(build(s.path)),
+      actual: committedCost(s.path),
     }))
     .filter((s) => s.price <= num('limit') / fx + 1e-7)
   if (!feasible.length) return {}
@@ -210,10 +221,10 @@ function compareBeds(p) {
           '<p><b>' +
           preferencesLabels[k] +
           '</b> · ' +
-          money(total(build(x))) +
+          money(committedCost(x)) +
           ' · ' +
-          changes(x) +
-          ' hotel changes · ' +
+          hotelChanges(x) +
+          ' · ' +
           (transfers(x) / 60).toFixed(1) +
           ' h transfers<br>' +
           x
@@ -225,7 +236,7 @@ function compareBeds(p) {
           '\')">Use</button></p>',
       )
       .join('') +
-    '<small>Per person with matching edits and visits. Rest days follow the hotel city. Changing stays can change which visits apply. Check estimates before booking.</small></details>'
+    '<small>Per person with matching price edits and manually chosen visits. Automatic suggestions are added only if they fit. Rest days follow the hotel city. Changing stays can change which visits apply. Check estimates before booking.</small></details>'
   )
 }
 function chooseBeds(k) {

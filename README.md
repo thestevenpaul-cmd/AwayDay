@@ -1,4 +1,4 @@
-# AwayDay 2.1
+# AwayDay 2.1.1
 
 **[Open the live demo](https://thestevenpaul-cmd.github.io/AwayDay/)** · [Benchmark](docs/BENCHMARK.md) · [Version history](docs/HISTORY.md) · [VS Code update guide](docs/DEPLOY.md)
 
@@ -10,6 +10,10 @@ What can a football supporter fit into a week abroad without missing kick-off or
 [Sample itinerary](docs/sample-itinerary.pdf) · [Engineering decisions](docs/DESIGN.md) · [Tests](docs/TESTS.md) · [Project history](docs/HISTORY.md)
 
 ![AwayDay trip dashboard showing route, budget and match strategies](docs/summary.jpg)
+
+## What changed in 2.1.1
+
+Automatic sightseeing no longer changes hotel selection on recalculation. Plan cards show the number of hotel changes explicitly.
 
 ## What changed in 2.1
 
@@ -85,7 +89,7 @@ On macOS or Linux run `python3 build.py`. Python 3.10 or newer and the standard 
 | src/report.js | Local PDF generation |
 | src/data.js | Static fixtures, venue travel table and embedded photo data |
 | assets, vendor | Open Sans, Leaflet and jsPDF with licences |
-| tests | Browser checks and recorded outcomes |
+| tests | Automated browser checks |
 
 ## Known limitations
 

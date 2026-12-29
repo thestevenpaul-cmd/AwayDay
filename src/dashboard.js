@@ -96,7 +96,7 @@ function overview(path) {
      ? `<h3>Compare match plans</h3><div class="cards">${Object.entries(plans)
          .map(
            ([k, p]) =>
-             `<button class="card ${k === goal ? 'active' : ''}" aria-pressed="${k === goal}" onclick="selectGoal('${k}')">${goals[k]}<strong>${p.length} matches</strong>${money(baseline(p))} base<br><span class="metric">${changes(p)} moves · ${(transfers(p) / 60).toFixed(1)} h</span></button>`,
+             `<button class="card ${k === goal ? 'active' : ''}" aria-pressed="${k === goal}" onclick="selectGoal('${k}')">${goals[k]}<strong>${p.length} matches</strong>${money(baseline(p))} base<br><span class="metric">${hotelChanges(p)} · ${(transfers(p) / 60).toFixed(1)} h</span></button>`,
          )
          .join(
            '',

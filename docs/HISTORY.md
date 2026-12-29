@@ -1,10 +1,11 @@
 # Project history
 
 **Project lead** · [Steven Paul Kavalippadan](https://github.com/thestevenpaul-cmd)  
-**Current package** · 2.1 · December 2026
+**Current package** · 2.1.1 · December 2026
 
 ## Release notes
 
+- **2.1.1** · Keep optional visits outside accommodation ranking, label hotel changes and remove migration files and test logs.
 - **2.1** · Adds hotel change, short stay and backtracking penalties during fixture selection. Adds the Fewer moves sample, editable guest count, a root-level README, automated checks and a measured comparison.
 - **2.0** · Introduced joint fixture and hotel feasibility, day trips, rail return cutoffs, room sharing, arrival and rest checks, alternative stays and a simplified four-view navigation.
 - **1.0** · First portfolio edition, including offline itinerary generation, tests, author credits and the GitHub Pages build.

@@ -6,7 +6,7 @@ Test environment: headless Chromium 133 on Linux, file and local HTTP. GitHub Pa
 
 The portfolio edition also checks author visibility, the developer dialog, GitHub and LinkedIn URLs, and attribution in CSV and calendar files. PDF metadata and page footers were checked separately.
 
-Both runs passed the checks below. Raw outcomes are in tests/file-run.txt and tests/static-run.txt.
+Both runs passed the checks below. [Check the latest CI runs](https://github.com/thestevenpaul-cmd/AwayDay/actions). The guest suite also checks stable routes after recalculation, changes in headcount and a switch between goals.
 
 - Departure validation, neutral setup, initial budget and feasible arrival checks.
 - All 13 EURO views at 375, 768 and 1366 CSS pixels. No horizontal overflow of the page. Four primary views plus More.

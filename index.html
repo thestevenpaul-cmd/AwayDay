@@ -2,7 +2,7 @@
 <title>AwayDay · UK &amp; Ireland | Steven Paul Kavalippadan</title>
 <meta name="author" content="Steven Paul Kavalippadan">
 <meta name="copyright" content="© 2026 Steven Paul Kavalippadan. All rights reserved in original contributions.">
-<!-- AwayDay 2.1 | Project by Steven Paul Kavalippadan | Third-party materials retain their respective licences. -->
+<!-- AwayDay 2.1.1 | Project by Steven Paul Kavalippadan | Third-party materials retain their respective licences. -->
 <meta name="description" content="Plan an offline city break, event or EURO 2028 itinerary across the UK and Ireland.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23093338' width='64' height='64' rx='14'/%3E%3Cpath d='M15 48L48 15M18 15H48V45' stroke='%23d7ff75' stroke-width='7' fill='none'/%3E%3C/svg%3E">
@@ -1839,7 +1839,7 @@ article {
 </footer>
 </main>
 <dialog id="creator" aria-labelledby="authorName">
-<div class="flex"><small>AwayDay &nbsp; / &nbsp; 2.1</small><button type="button" autofocus onclick="document.getElementById('creator').close()">Close</button></div>
+<div class="flex"><small>AwayDay &nbsp; / &nbsp; 2.1.1</small><button type="button" autofocus onclick="document.getElementById('creator').close()">Close</button></div>
 <div class="authorCard"><span aria-hidden="true">SP</span><div><h2 id="authorName">Steven Paul Kavalippadan</h2><p>Mechatronics Engineering<br>Manipal Institute of Technology</p></div></div>
 <p>How much football and sightseeing can fit into one trip? I started AwayDay to explore that question using a traveller’s budget, available days and the distance between stadiums.</p>
 <div class="authorLinks"><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/thestevenpaul/">LinkedIn →</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/thestevenpaul-cmd">GitHub →</a></div>
@@ -2683,8 +2683,7 @@ const changes = (path, key = homeTown) =>
 const minutesBetween = (a, b) =>
   city(a) === city(b) ? 0 : Math.ceil(move(a, b)[0] * 12) * 5
 const nightRate = (c) =>
-  ((num('night' + city(c)) / fx) * Math.ceil(style.party / num('sharing'))) /
-  style.party
+  (num('night' + city(c)) / fx) * (Math.ceil(style.party / num('sharing')) / style.party)
 const spot = (t) => bases[t] || { name: t + ' centre', pos: centres[t] }
 const access = (t) => (bases[t] ? leg(bases[t].pos, centres[t], 1).minutes : 0)
 const airportMinutes = {
@@ -2776,6 +2775,18 @@ function transferScore(path, mode) {
       : n * 25 + t * 5
 }
 // For fixed fixtures retain non-dominated cost, time and move combinations per bed.
+// Only explicit visits and price edits constrain hotel comparison. Automatic
+// suggestions are added or trimmed by personalise() after selecting a route.
+function committedCost(path) {
+  return total(build(path).filter(r =>
+    r.kind !== 'sightseeing' || overrides.has(r.key) ||
+    !automatic.has(JSON.stringify([r.start + r.a, r.label]))
+  ))
+}
+function hotelChanges(path) {
+  const count = changes(path)
+  return count + ' hotel change' + (count === 1 ? '' : 's')
+}
 function alternatives(path) {
   let states = [{ path: [], cost: 0, time: 0, n: 0 }]
   for (const f of path) {
@@ -2808,7 +2819,7 @@ function alternatives(path) {
     .map((s) => ({
       ...s,
       price: baseline(s.path),
-      actual: total(build(s.path)),
+      actual: committedCost(s.path),
     }))
     .filter((s) => s.price <= num('limit') / fx + 1e-7)
   if (!feasible.length) return {}
@@ -2885,10 +2896,10 @@ function compareBeds(p) {
           '<p><b>' +
           preferencesLabels[k] +
           '</b> · ' +
-          money(total(build(x))) +
+          money(committedCost(x)) +
           ' · ' +
-          changes(x) +
-          ' hotel changes · ' +
+          hotelChanges(x) +
+          ' · ' +
           (transfers(x) / 60).toFixed(1) +
           ' h transfers<br>' +
           x
@@ -2900,7 +2911,7 @@ function compareBeds(p) {
           '\')">Use</button></p>',
       )
       .join('') +
-    '<small>Per person with matching edits and visits. Rest days follow the hotel city. Changing stays can change which visits apply. Check estimates before booking.</small></details>'
+    '<small>Per person with matching price edits and manually chosen visits. Automatic suggestions are added only if they fit. Rest days follow the hotel city. Changing stays can change which visits apply. Check estimates before booking.</small></details>'
   )
 }
 function chooseBeds(k) {
@@ -5037,7 +5048,7 @@ function overview(path) {
      ? `<h3>Compare match plans</h3><div class="cards">${Object.entries(plans)
          .map(
            ([k, p]) =>
-             `<button class="card ${k === goal ? 'active' : ''}" aria-pressed="${k === goal}" onclick="selectGoal('${k}')">${goals[k]}<strong>${p.length} matches</strong>${money(baseline(p))} base<br><span class="metric">${changes(p)} moves · ${(transfers(p) / 60).toFixed(1)} h</span></button>`,
+             `<button class="card ${k === goal ? 'active' : ''}" aria-pressed="${k === goal}" onclick="selectGoal('${k}')">${goals[k]}<strong>${p.length} matches</strong>${money(baseline(p))} base<br><span class="metric">${hotelChanges(p)} · ${(transfers(p) / 60).toFixed(1)} h</span></button>`,
          )
          .join(
            '',
