@@ -2,7 +2,7 @@
 <title>AwayDay · UK &amp; Ireland | Steven Paul Kavalippadan</title>
 <meta name="author" content="Steven Paul Kavalippadan">
 <meta name="copyright" content="© 2026 Steven Paul Kavalippadan. All rights reserved in original contributions.">
-<!-- AwayDay 2.0 | Project by Steven Paul Kavalippadan | Third-party materials retain their respective licences. -->
+<!-- AwayDay 2.1 | Project by Steven Paul Kavalippadan | Third-party materials retain their respective licences. -->
 <meta name="description" content="Plan an offline city break, event or EURO 2028 itinerary across the UK and Ireland.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23093338' width='64' height='64' rx='14'/%3E%3Cpath d='M15 48L48 15M18 15H48V45' stroke='%23d7ff75' stroke-width='7' fill='none'/%3E%3C/svg%3E">
@@ -1755,6 +1755,11 @@ article {
 #tabs button{padding:10px 2px;min-width:0;white-space:normal}
 #moreNav:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
 @media(max-width:530px){#tabs{padding:3px}#tabs button{font-size:12px;letter-spacing:-.25px}}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cards .card{min-width:0;white-space:normal;line-height:1.45}
+.cards .metric{display:inline-block;font-size:13px;margin-top:5px}
+#roomInfo{font-size:13px;margin:5px 0 12px}
+@media(max-width:420px){.cards .card{padding:10px 4px;font-size:12px}.cards .card strong{font-size:16px}}
 
 </style><body>
 
@@ -1774,7 +1779,7 @@ article {
 <div id="interests" class="chips"></div>
 <label>How busy should each day feel?<select id="speed"><option value="1">Relaxed · one visit</option><option value="2" selected>Balanced · up to two</option><option value="3">Packed · up to three</option></select></label>
 <div class="row"><label>Food preference<select id="food"><option>Local favourites</option><option>Vegetarian</option><option>Vegan</option><option>Halal</option><option>Indian</option><option>Italian</option><option>Street food</option></select></label>
-<label>Travellers<input id="party" required type="number" value="1" min="1" max="20"></label></div>
+<label>Number of guests<input id="party" required type="number" value="1" min="1" max="20"></label></div>
 <label>Meal budget<select id="meal"><option>Budget</option><option selected>Mid-range</option><option>Fine dining</option></select></label>
 <label>Hotel preference for EURO trips<select id="stayIntro"><option value="balanced">Balanced · fewer moves for a small premium</option><option value="budget">Lowest cost</option><option value="comfort">Fewest moves</option></select></label>
 <label><input type="checkbox" id="autoPick" checked> Add visits that fit my time and budget</label>
@@ -1803,6 +1808,7 @@ article {
 <div class="settings">
 <div><label id="limitLabel">Budget per person<input type="number" id="limit" max="1000000000000" min=".01" step="any"></label>
 <details><summary>Nightly room rates</summary><p>Enter the total for one room. Use zero for a prepaid stay.</p><div id="ratesByCity"></div></details>
+<label>Number of guests<input id="guests" type="number" min="1" max="20" step="1" value="1" required></label><p id="roomInfo" class="muted" aria-live="polite"></p>
 <label>Guests per room<select id="sharing"><option value="1">1 · separate rooms</option><option value="2">Up to 2</option><option value="3">Up to 3</option><option value="4">Up to 4</option></select></label>
 <div id="football">
 <label>Accommodation<select id="stayMode"><option value="balanced">Balanced</option><option value="budget">Lowest cost</option><option value="comfort">Fewest moves</option></select></label>
@@ -1833,7 +1839,7 @@ article {
 </footer>
 </main>
 <dialog id="creator" aria-labelledby="authorName">
-<div class="flex"><small>AwayDay &nbsp; / &nbsp; 2.0</small><button type="button" autofocus onclick="document.getElementById('creator').close()">Close</button></div>
+<div class="flex"><small>AwayDay &nbsp; / &nbsp; 2.1</small><button type="button" autofocus onclick="document.getElementById('creator').close()">Close</button></div>
 <div class="authorCard"><span aria-hidden="true">SP</span><div><h2 id="authorName">Steven Paul Kavalippadan</h2><p>Mechatronics Engineering<br>Manipal Institute of Technology</p></div></div>
 <p>How much football and sightseeing can fit into one trip? I started AwayDay to explore that question using a traveller’s budget, available days and the distance between stadiums.</p>
 <div class="authorLinks"><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/thestevenpaul/">LinkedIn →</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/thestevenpaul-cmd">GitHub →</a></div>
@@ -2929,9 +2935,35 @@ function move(a, b) {
 function canArrive(g, prev) {
   return arrivalTest({ ...g }, prev)
 }
+// State at a fixture: prior nights in this base, previous distinct base,
+// and whether the previous completed stay lasted a single night.
+function stayStep(p, e, policy) {
+  const nights = Math.min(3, p.run + e.days)
+  if (!e.change)
+    return { run: nights, prior: p.prior, short: p.short, units: 0 }
+  const one = nights === 1
+  const units =
+    policy.min === 0
+      ? 0
+      : 14 +
+        8 * Math.max(0, policy.min - nights) +
+        (one && p.short ? 6 : 0) +
+        (p.prior === e.to ? 8 : 0)
+  return { run: 0, prior: e.from, short: one, units }
+}
+function policyFor(mode, stay) {
+  const min = { budget: 0, balanced: 2, comfort: 3 }[stay]
+  return {
+    min,
+    factor:
+      (min === 3 ? 1.5 : 1) *
+      { count: 0.35, balanced: 1, stage: 0.06, easy: 0.025 }[mode],
+  }
+}
 function solve(list, mode) {
   list = list.flatMap(optionsFor).filter((g) => arrivalTest(g, null))
 
+  const policy = policyFor(mode, val('stayMode'))
   const max = num('days'),
     required = profile.team ? num('minGames') : 0,
     knock = $('ko').checked
@@ -2939,10 +2971,12 @@ function solve(list, mode) {
     favourite(g) * 100000 +
     (mode === 'count'
       ? 1000
-      : mode === 'easy'
-        ? 1
-        : { group: 3, R16: 5, QF: 7, SF: 9, Final: 12 }[g.k])
-  const penalty = { count: 1, easy: 0.45, stage: 0.2 }[mode]
+      : mode === 'balanced'
+        ? 100
+        : mode === 'easy'
+          ? 1
+          : { group: 3, R16: 5, QF: 7, SF: 9, Final: 12 }[g.k])
+  const penalty = { count: 1, balanced: 2, easy: 0.45, stage: 0.2 }[mode]
   let best = null
   const cap = num('limit') / fx,
     daily = num('daily') / fx,
@@ -2956,6 +2990,10 @@ function solve(list, mode) {
       return [
         {
           k,
+          days: n,
+          change: tr.change,
+          from: homeTown(a),
+          to: homeTown(b),
           extra: tr.extra + ticket[b.k] + n * daily,
           points: Math.round((weight(b) - hrs * penalty) * 1000),
           fav: favourite(b),
@@ -2981,19 +3019,44 @@ function solve(list, mode) {
       fav,
       ko,
       state: state(fav, ko),
+      run: 0,
+      prior: '',
+      short: false,
       prev: null,
       g: first,
     })
     for (let j = i; j < end; j++) {
       const a = list[j],
-        high = Array(8).fill(-Infinity)
+        high = new Map(),
+        bestByRequirement = Array(8).fill(-Infinity)
+      // After the next move only the previous single-night flag can differ.
+      // 16 missing-night + 8 reversal + 6 pair + 6 next pair bounds future advantage.
+      const bound = 36000 * policy.factor
       // At a fixed endpoint, cheaper paths with equal or better scores dominate.
       front[j].sort((x, y) => x.cost - y.cost || y.score - x.score)
       for (const p of front[j]) {
-        if (p.cost > cap + 1e-7 || p.score <= high[p.state]) continue
-        high[p.state] = p.score
+        if (p.score + bound < bestByRequirement[p.state]) continue
+        bestByRequirement[p.state] = Math.max(
+          bestByRequirement[p.state],
+          p.score,
+        )
+        const signature = policy.min
+          ? [p.state, p.run, p.prior, +p.short].join('|')
+          : p.state
+        if (
+          p.cost > cap + 1e-7 ||
+          p.score <= (high.get(signature) ?? -Infinity)
+        )
+          continue
+        high.set(signature, p.score)
+        const lastPenalty =
+          p.prev && policy.min
+            ? 8 * Math.max(0, policy.min - p.run - 1) +
+              (p.run === 0 && p.short ? 6 : 0)
+            : 0
         const finalScore =
           p.score -
+          Math.round(lastPenalty * policy.factor * 1000) -
           Math.round(
             ((airportMinutes[homeTown(p.g)] + access(homeTown(p.g))) *
               penalty *
@@ -3014,9 +3077,16 @@ function solve(list, mode) {
           if (cost > cap + 1e-7) continue
           const fav = p.fav + e.fav,
             ko = p.ko || e.ko
+          const stay = stayStep(p, e, policy)
           front[e.k].push({
+            run: stay.run,
+            prior: stay.prior,
+            short: stay.short,
             cost,
-            score: p.score + e.points,
+            score:
+              p.score +
+              e.points -
+              Math.round(stay.units * policy.factor * 1000),
             fav,
             ko,
             state: state(fav, ko),
@@ -3045,6 +3115,8 @@ $('demo').onclick = () => {
   $('team').value = ''
   $('team').onchange()
   $('createTrip').click()
+  if (!profile || customMode()) return
+  goal = 'balanced'
   $('days').value = 20
   $('minGames').value = 0
   $('ko').checked = true
@@ -3052,6 +3124,7 @@ $('demo').onclick = () => {
 }
 const goals = {
   count: 'Most matches',
+  balanced: 'Fewer moves',
   stage: 'Big stages',
   easy: 'Less travel',
 }
@@ -3126,7 +3199,10 @@ function build(path) {
       const checkout = plus(path[end].day, path[end].n)
       add(
         'hotel',
-        baseCity + ' · ' + diff(g.day, checkout) + ' nights',
+        baseCity +
+          ' · ' +
+          diff(g.day, checkout) +
+          (diff(g.day, checkout) === 1 ? ' night' : ' nights'),
         nightRate(bed(g)) * diff(g.day, checkout),
         baseCity + (baseCity === 'Dublin' ? ', Ireland' : ', UK'),
         '',
@@ -3224,7 +3300,31 @@ function removeLast() {
   $('arrival').value = x.day
   update()
 }
+function roomText() {
+  const rooms = Math.ceil(style.party / num('sharing'))
+  return (
+    rooms +
+    ' room' +
+    (rooms === 1 ? '' : 's') +
+    ' for ' +
+    style.party +
+    ' guest' +
+    (style.party === 1 ? '' : 's') +
+    '.'
+  )
+}
 function update() {
+  if (!$('guests').checkValidity())
+    return issue('Choose a whole number of guests from 1 to 20.')
+  if (log.some((x) => x.who >= num('guests'))) {
+    $('guests').value = style.party
+    moves.push(
+      'Remove payments for the departing guest in More > Split costs before reducing the group.',
+    )
+  }
+  style.party = num('guests')
+  $('party').value = style.party
+  $('roomInfo').textContent = roomText() + ' Budget is per guest.'
   if ($('pending')) $('pending').hidden = true
   draw = {}
   $('saved').innerHTML = custom.length
@@ -4229,6 +4329,7 @@ $('next').onclick = () => {
   step(true)
 }
 function newProfile() {
+  $('guests').value = val('party')
   style = {
     interests: checked('interests').map(Number),
     speed: num('speed'),
@@ -4481,6 +4582,7 @@ function restoreSaved(id) {
       .querySelectorAll('#' + k + ' input')
       .forEach((x) => (x.checked = a.checks[i].includes(x.value))),
   )
+  $('party').value = $('guests').value = style.party
   automatic = new Set(a.automatic || [])
   autoDone = new Set(a.autoDone)
   visits = new Map(a.visits.map(([k, v]) => [k, new Set(v)]))
@@ -4519,7 +4621,7 @@ function friends() {
   $('body').innerHTML =
     `<div class="box"><h2>Split expenses · ${n} travellers</h2>
  <div class="row"><div>Projected group total<strong>${money(groupCost())}</strong></div><div>Per traveller<strong>${money(total(items))}</strong></div></div>
- <p class="muted">Estimates assume one room per person. For shared rooms, enter your share in Prices. This separate ledger splits actual payments equally without adding them to the estimate.</p>
+ <p class="muted">${roomText()} Estimated room costs are divided equally. This separate ledger splits actual payments equally without adding them to the estimate.</p>
  <form id="pay"><label>Expense<input id="what" required maxlength="65" placeholder="Shared taxi"></label><div class="row"><label>Paid by<select id="who">${opts(paid.map((x, i) => [i, 'Traveller ' + (i + 1)]))}</select></label><label>Total (${currency})<input required id="spent" type="number" min=".01" step=".01" max="99999999"></label></div><button class="dark">Add payment</button></form></div>
  <div class="box"><h3>Paid so far · ${money(sum / 100 / fx)}</h3>${log.map((x, i) => `<p class="flex">${esc(x.what)} · Traveller ${x.who + 1} · ${money(x.cents / 100 / fx)}<button onclick="log.splice(${i},1);friends()">Remove</button></p>`).join('')}
  <hr><h3>Settle up</h3>${transfers.map((t) => '<p>' + t + '</p>').join('') || 'No transfers due.'}</div>`
@@ -4935,7 +5037,7 @@ function overview(path) {
      ? `<h3>Compare match plans</h3><div class="cards">${Object.entries(plans)
          .map(
            ([k, p]) =>
-             `<button class="card ${k === goal ? 'active' : ''}" aria-pressed="${k === goal}" onclick="selectGoal('${k}')">${goals[k]}<strong>${p.length} matches</strong>${money(baseline(p))} base</button>`,
+             `<button class="card ${k === goal ? 'active' : ''}" aria-pressed="${k === goal}" onclick="selectGoal('${k}')">${goals[k]}<strong>${p.length} matches</strong>${money(baseline(p))} base<br><span class="metric">${changes(p)} moves · ${(transfers(p) / 60).toFixed(1)} h</span></button>`,
          )
          .join(
            '',
@@ -4948,7 +5050,7 @@ function overview(path) {
  </div><div><div class="box"><h3>Budget per traveller</h3><strong>${money(cost)}</strong>
  <div class="strip">${parts.map(([k, n], i) => `<i style="width:${(100 * n) / (cost || 1)}%;background:${palette[i]}"></i>`).join('')}</div>
  ${parts.map(([k, n], i) => `<div class="flex priceRow"><span><i style="background:${palette[i]}"></i>${categories[k]}</span><b>${money(n)}</b></div>`).join('')}
- <p class="muted">${spent}% of ${money(num('limit') / fx)} · Group total ${money(groupCost())}</p>
+ <p class="muted">${spent}% of ${money(num('limit') / fx)} · Group total ${money(groupCost())} · ${roomText()}</p>
  <button class="full" onclick="switchTab('Prices')">Edit costs</button></div>
  <div class="box"><h3>Travel profile</h3><p>${['', 'Relaxed', 'Balanced', 'Packed'][style.speed]} · ${style.food} · ${style.meal}</p>${style.interests.map((i) => `<span class="tag">${topics[i]}</span> `).join('')}<p class="muted profileNote">Departure · ${profile.airport} · ${profile.country}</p></div></div></div>
  <button class="full dark" onclick="switchTab('Itinerary')">See your day-by-day plan →</button>`
@@ -4964,9 +5066,10 @@ function method() {
  <p>Each fixture is a point in a time-ordered graph. An edge connects two fixtures on different days. The planner checks every possible starting fixture within your filters and keeps a set of alternative paths at each endpoint.</p>
  <div class="formula">New cost = earlier cost + extra nights + daily spending + transfer + ticket</div>
  <p>The start includes both flight allowances and fixed costs. A rest night uses the previous city's rate. Each fixture includes a night at a feasible hotel base. The search considers each eligible base as part of the fixture choice. One match per day is allowed. The trip must fit the day limit, baseline budget and any required knockout match.</p>
- <p>For paths with the same start, endpoint and requirement state, a path with a lower or equal cost and a higher or equal score can replace the other. This is Pareto pruning in a dynamic programme. Equal scores favour the cheaper path.</p>
- <div class="formula">Score = sum of fixture points − travel hours × penalty</div>
+ <p>For paths with the same start, endpoint, recent hotel history and requirement state, a path with a lower or equal cost and a higher or equal score can replace the other. This is Pareto pruning in a dynamic programme. Equal scores favour the cheaper path.</p>
+ <div class="formula">Score = sum of fixture points − travel hours × penalty − hotel disruption points</div>
  <p>Most matches gives 1,000 points per match and deducts one per hour. Big stages gives 3, 5, 7, 9 and 12 points from groups through the final, with a 0.2 hourly penalty. Less travel gives 1 point per game and subtracts 0.45 per hour.</p>
+ <p>Fewer moves awards 100 points per game and deducts two per transfer hour. During match selection, Balanced prefers two nights and Fewest moves prefers three. Each hotel change costs 14 points, each night below target costs 8, consecutive single nights add 6 and returning to the immediately previous base adds 8. Fewest moves multiplies these by 1.5. Lowest cost disables the stay penalties. Most matches, Big stages and Less travel scale these weights by 0.35, 0.06 and 0.025. These are preferences, not charges. The last stay counts too on multi-match trips.</p>
  <p>The last airport link also counts toward the route score. For this route, the baseline is <b>${money(baseline(current))}</b>. Sightseeing and price overrides bring it to <b>${money(total(items))}</b>. Changes to individual prices do not rerun the optimiser. City breaks and custom events follow your own stop order.</p></article>
  <article class="method"><small>Hotels & rail</small><h2>How we compare stays</h2>
  <p>For EURO trips we search fixture and hotel combinations together. The fixture goal ranks first. For the chosen matches we compare available bases again. Rest nights stay at the previous base. A city lock applies to the whole trip. Hotel rates are per room, rounded up to whole rooms and divided across travellers. Rail is per person. Custom trips keep your own stops.</p>
@@ -5161,6 +5264,7 @@ function report() {
     10,
     '#ffffff',
   )
+  text(roomText(), 40, 274, 10, dark)
   text('Budget breakdown', 40, 306, 17, dark, true)
   y = 322
   totalByCategory().forEach(([k, v], i) =>

@@ -2,7 +2,7 @@
 <title>AwayDay · UK &amp; Ireland | Steven Paul Kavalippadan</title>
 <meta name="author" content="Steven Paul Kavalippadan">
 <meta name="copyright" content="© 2026 Steven Paul Kavalippadan. All rights reserved in original contributions.">
-<!-- AwayDay 2.0 | Project by Steven Paul Kavalippadan | Third-party materials retain their respective licences. -->
+<!-- AwayDay 2.1 | Project by Steven Paul Kavalippadan | Third-party materials retain their respective licences. -->
 <meta name="description" content="Plan an offline city break, event or EURO 2028 itinerary across the UK and Ireland.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23093338' width='64' height='64' rx='14'/%3E%3Cpath d='M15 48L48 15M18 15H48V45' stroke='%23d7ff75' stroke-width='7' fill='none'/%3E%3C/svg%3E">
@@ -24,7 +24,7 @@
 <div id="interests" class="chips"></div>
 <label>How busy should each day feel?<select id="speed"><option value="1">Relaxed · one visit</option><option value="2" selected>Balanced · up to two</option><option value="3">Packed · up to three</option></select></label>
 <div class="row"><label>Food preference<select id="food"><option>Local favourites</option><option>Vegetarian</option><option>Vegan</option><option>Halal</option><option>Indian</option><option>Italian</option><option>Street food</option></select></label>
-<label>Travellers<input id="party" required type="number" value="1" min="1" max="20"></label></div>
+<label>Number of guests<input id="party" required type="number" value="1" min="1" max="20"></label></div>
 <label>Meal budget<select id="meal"><option>Budget</option><option selected>Mid-range</option><option>Fine dining</option></select></label>
 <label>Hotel preference for EURO trips<select id="stayIntro"><option value="balanced">Balanced · fewer moves for a small premium</option><option value="budget">Lowest cost</option><option value="comfort">Fewest moves</option></select></label>
 <label><input type="checkbox" id="autoPick" checked> Add visits that fit my time and budget</label>
@@ -53,6 +53,7 @@
 <div class="settings">
 <div><label id="limitLabel">Budget per person<input type="number" id="limit" max="1000000000000" min=".01" step="any"></label>
 <details><summary>Nightly room rates</summary><p>Enter the total for one room. Use zero for a prepaid stay.</p><div id="ratesByCity"></div></details>
+<label>Number of guests<input id="guests" type="number" min="1" max="20" step="1" value="1" required></label><p id="roomInfo" class="muted" aria-live="polite"></p>
 <label>Guests per room<select id="sharing"><option value="1">1 · separate rooms</option><option value="2">Up to 2</option><option value="3">Up to 3</option><option value="4">Up to 4</option></select></label>
 <div id="football">
 <label>Accommodation<select id="stayMode"><option value="balanced">Balanced</option><option value="budget">Lowest cost</option><option value="comfort">Fewest moves</option></select></label>
@@ -83,7 +84,7 @@
 </footer>
 </main>
 <dialog id="creator" aria-labelledby="authorName">
-<div class="flex"><small>AwayDay &nbsp; / &nbsp; 2.0</small><button type="button" autofocus onclick="document.getElementById('creator').close()">Close</button></div>
+<div class="flex"><small>AwayDay &nbsp; / &nbsp; 2.1</small><button type="button" autofocus onclick="document.getElementById('creator').close()">Close</button></div>
 <div class="authorCard"><span aria-hidden="true">SP</span><div><h2 id="authorName">Steven Paul Kavalippadan</h2><p>Mechatronics Engineering<br>Manipal Institute of Technology</p></div></div>
 <p>How much football and sightseeing can fit into one trip? I started AwayDay to explore that question using a traveller’s budget, available days and the distance between stadiums.</p>
 <div class="authorLinks"><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/thestevenpaul/">LinkedIn →</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/thestevenpaul-cmd">GitHub →</a></div>

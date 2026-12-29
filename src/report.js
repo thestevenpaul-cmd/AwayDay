@@ -120,6 +120,7 @@ function report() {
     10,
     '#ffffff',
   )
+  text(roomText(), 40, 274, 10, dark)
   text('Budget breakdown', 40, 306, 17, dark, true)
   y = 322
   totalByCategory().forEach(([k, v], i) =>

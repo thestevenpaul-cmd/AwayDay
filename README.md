@@ -1,4 +1,6 @@
-# AwayDay
+# AwayDay 2.1
+
+**[Open the live demo](https://thestevenpaul-cmd.github.io/AwayDay/)** · [Benchmark](docs/BENCHMARK.md) · [Version history](docs/HISTORY.md) · [VS Code update guide](docs/DEPLOY.md)
 
 **Intelligent travel planning and itinerary optimisation**  
 [Steven Paul Kavalippadan](https://github.com/thestevenpaul-cmd) · Mechatronics Engineering, Manipal Institute of Technology · [LinkedIn](https://www.linkedin.com/in/thestevenpaul/)
@@ -9,7 +11,24 @@ What can a football supporter fit into a week abroad without missing kick-off or
 
 ![AwayDay trip dashboard showing route, budget and match strategies](docs/summary.jpg)
 
-## Version 2.0
+## What changed in 2.1
+
+The sample now selects **Fewer moves**. It visits London, Birmingham and Cardiff with two hotel changes over 13 nights. Select **Most matches** to attend one more fixture at the cost of five extra hotel changes. The sample has one guest. Set **Number of guests** at setup or in trip settings and select room capacity to split accommodation costs.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A[Fixtures and trip settings] --> B[Fixture and hotel graph]
+  B --> C[Route scoring and pruning]
+  C --> D[Compare stays]
+  D --> E[Daily schedule]
+  D --> F[Cost ledger]
+  E --> G[Dashboard and exports]
+  F --> G
+```
+
+## Using the planner
 
 Choose a hotel preference and open the sample. Expand **Compare stays** to compare costs and hotel changes for the same matches. Under trip settings, adjust nightly room rates, room sharing, one-way rail limit, overnight rest or a city lock. Use **More** for Explore, Hotels, Calendar, Methodology and sharing. Rail schedules and airport links are illustrative estimates.
 
@@ -18,7 +37,7 @@ Choose a hotel preference and open the sample. Expand **Compare stays** to compa
 | Coverage | Implementation |
 |---|---|
 | 51 fixtures · 9 stadiums · 8 cities | Static EURO 2028 planning data |
-| Three route strategies | Dynamic programming and Pareto pruning |
+| Four route strategies | Dynamic programming and Pareto pruning |
 | 24 attractions | Time-window scheduling and distance estimates |
 | Local-first workflow | Browser storage, PDF, CSV and calendar export |
 | Testing | Python and Playwright browser regression checks |
@@ -27,16 +46,16 @@ All prices, travel durations and unconfirmed match times are estimates. No crede
 
 ## Quick start
 
-**Run** — Open `index.html` in a recent desktop browser. Select **Preview a sample trip** or complete the questionnaire. The sample uses a Dubai departure and a neutral fan profile. No purchases or reservations are made.
+**Run** · Open `index.html` in a recent desktop browser. Select **Preview a sample trip** or complete the questionnaire. The sample uses a Dubai departure and a neutral fan profile. No purchases or reservations are made.
 
-**Publish** — See [GitHub Pages steps](docs/DEPLOY.md). For the live site, the only required file is `index.html`.
+**Publish** · See [GitHub Pages steps](docs/DEPLOY.md). For the live site, the only required file is `index.html`.
 
-**Review** — [Test report](docs/TESTS.md) · [Architecture and limits](docs/DESIGN.md) · [Example PDF](docs/sample-itinerary.pdf)
+**Review** · [Test report](docs/TESTS.md) · [Architecture and limits](docs/DESIGN.md) · [Example PDF](docs/sample-itinerary.pdf)
 
 ## Suggested 90-second walkthrough
 
 1. Choose interests and set the party size to three. Launch the sample. Point out the cost per person and the projected group total.
-2. Switch between the three strategies. Compare match count, travel time and baseline cost. Explain the difference between a feasible plan and a confirmed booking.
+2. Switch between the four strategies. Compare match count, travel time and baseline cost. Explain the difference between a feasible plan and a confirmed booking.
 3. In More > Explore select another visit. Open Day by day to demonstrate automatic ordering, arrival buffers and conflict warnings. Move the proposed kickoff or change a museum's hours.
 4. In Budget edit a ticket amount. In Split costs add a shared taxi and review who owes whom.
 5. In Map inspect a day's route. Export PDF and open Methodology to explain the design trade-offs.
@@ -67,6 +86,10 @@ On macOS or Linux run `python3 build.py`. Python 3.10 or newer and the standard 
 | src/data.js | Static fixtures, venue travel table and embedded photo data |
 | assets, vendor | Open Sans, Leaflet and jsPDF with licences |
 | tests | Browser checks and recorded outcomes |
+
+## Known limitations
+
+Prices, train departures, local travel and attraction hours are estimates. The hotel preference is soft. A short stay can survive when other routes conflict with the budget or fixtures. The final accommodation pass can change the winning route's hotel choices. Subsequent sightseeing and price edits do not globally reoptimise match selection. The sample demonstrates a trade-off for one scenario. See [algorithm and complexity](docs/DESIGN.md).
 
 ## Privacy
 

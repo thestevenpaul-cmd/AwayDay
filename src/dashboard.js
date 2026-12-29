@@ -96,7 +96,7 @@ function overview(path) {
      ? `<h3>Compare match plans</h3><div class="cards">${Object.entries(plans)
          .map(
            ([k, p]) =>
-             `<button class="card ${k === goal ? 'active' : ''}" aria-pressed="${k === goal}" onclick="selectGoal('${k}')">${goals[k]}<strong>${p.length} matches</strong>${money(baseline(p))} base</button>`,
+             `<button class="card ${k === goal ? 'active' : ''}" aria-pressed="${k === goal}" onclick="selectGoal('${k}')">${goals[k]}<strong>${p.length} matches</strong>${money(baseline(p))} base<br><span class="metric">${changes(p)} moves · ${(transfers(p) / 60).toFixed(1)} h</span></button>`,
          )
          .join(
            '',
@@ -109,7 +109,7 @@ function overview(path) {
  </div><div><div class="box"><h3>Budget per traveller</h3><strong>${money(cost)}</strong>
  <div class="strip">${parts.map(([k, n], i) => `<i style="width:${(100 * n) / (cost || 1)}%;background:${palette[i]}"></i>`).join('')}</div>
  ${parts.map(([k, n], i) => `<div class="flex priceRow"><span><i style="background:${palette[i]}"></i>${categories[k]}</span><b>${money(n)}</b></div>`).join('')}
- <p class="muted">${spent}% of ${money(num('limit') / fx)} · Group total ${money(groupCost())}</p>
+ <p class="muted">${spent}% of ${money(num('limit') / fx)} · Group total ${money(groupCost())} · ${roomText()}</p>
  <button class="full" onclick="switchTab('Prices')">Edit costs</button></div>
  <div class="box"><h3>Travel profile</h3><p>${['', 'Relaxed', 'Balanced', 'Packed'][style.speed]} · ${style.food} · ${style.meal}</p>${style.interests.map((i) => `<span class="tag">${topics[i]}</span> `).join('')}<p class="muted profileNote">Departure · ${profile.airport} · ${profile.country}</p></div></div></div>
  <button class="full dark" onclick="switchTab('Itinerary')">See your day-by-day plan →</button>`
@@ -125,9 +125,10 @@ function method() {
  <p>Each fixture is a point in a time-ordered graph. An edge connects two fixtures on different days. The planner checks every possible starting fixture within your filters and keeps a set of alternative paths at each endpoint.</p>
  <div class="formula">New cost = earlier cost + extra nights + daily spending + transfer + ticket</div>
  <p>The start includes both flight allowances and fixed costs. A rest night uses the previous city's rate. Each fixture includes a night at a feasible hotel base. The search considers each eligible base as part of the fixture choice. One match per day is allowed. The trip must fit the day limit, baseline budget and any required knockout match.</p>
- <p>For paths with the same start, endpoint and requirement state, a path with a lower or equal cost and a higher or equal score can replace the other. This is Pareto pruning in a dynamic programme. Equal scores favour the cheaper path.</p>
- <div class="formula">Score = sum of fixture points − travel hours × penalty</div>
+ <p>For paths with the same start, endpoint, recent hotel history and requirement state, a path with a lower or equal cost and a higher or equal score can replace the other. This is Pareto pruning in a dynamic programme. Equal scores favour the cheaper path.</p>
+ <div class="formula">Score = sum of fixture points − travel hours × penalty − hotel disruption points</div>
  <p>Most matches gives 1,000 points per match and deducts one per hour. Big stages gives 3, 5, 7, 9 and 12 points from groups through the final, with a 0.2 hourly penalty. Less travel gives 1 point per game and subtracts 0.45 per hour.</p>
+ <p>Fewer moves awards 100 points per game and deducts two per transfer hour. During match selection, Balanced prefers two nights and Fewest moves prefers three. Each hotel change costs 14 points, each night below target costs 8, consecutive single nights add 6 and returning to the immediately previous base adds 8. Fewest moves multiplies these by 1.5. Lowest cost disables the stay penalties. Most matches, Big stages and Less travel scale these weights by 0.35, 0.06 and 0.025. These are preferences, not charges. The last stay counts too on multi-match trips.</p>
  <p>The last airport link also counts toward the route score. For this route, the baseline is <b>${money(baseline(current))}</b>. Sightseeing and price overrides bring it to <b>${money(total(items))}</b>. Changes to individual prices do not rerun the optimiser. City breaks and custom events follow your own stop order.</p></article>
  <article class="method"><small>Hotels & rail</small><h2>How we compare stays</h2>
  <p>For EURO trips we search fixture and hotel combinations together. The fixture goal ranks first. For the chosen matches we compare available bases again. Rest nights stay at the previous base. A city lock applies to the whole trip. Hotel rates are per room, rounded up to whole rooms and divided across travellers. Rail is per person. Custom trips keep your own stops.</p>

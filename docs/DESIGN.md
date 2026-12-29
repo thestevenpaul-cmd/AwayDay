@@ -4,7 +4,17 @@
 
 The only shared input is a static data set. All calculations, edits and exports run on the device. A server would be needed for shared accounts, collaborative trip editing, a booking integration or secure remote storage. GitHub Pages serves static files and cannot run app.py. This edition removes that dependency, along with external searches and remote tile requests.
 
-## Version 2.0 accommodation model
+## 2.1 scoring and complexity
+
+Each candidate state now carries nights already completed at the current base (capped at three), the previous distinct hotel city and whether that stay lasted one night. A move costs 14 preference points. Each night below the preferred length costs 8. Consecutive one-night stops add 6 and A to B to A adds 8. The final stay also counts on multi-match trips. Balanced prefers two nights. Comfort prefers three and scales penalties by 1.5. Budget disables these points.
+
+Fewer moves awards 100 per match and deducts two per transfer hour. Most matches, Big stages and Less travel scale the stay penalty by 0.35, 0.06 and 0.025 respectively. The score includes the estimated final airport transfer. These points never enter the spending ledger.
+
+For each possible start, paths reaching the same node with identical outstanding requirements and recent stay state are pruned by cost and score. A second bound across hotel histories uses 36 units of possible future advantage, covering two missing nights, a reversal and two single-night pair penalties. After another relocation any earlier history no longer affects scoring.
+
+Let V count fixture and base nodes, E feasible edges, and L the maximum number of retained labels per node per start across all states. Graph generation checks O(V²) pairs. Per start the search generates at most O(E L + V) candidates. Sorting and comparing them gives an upper bound of O(V (E L + V) log(2 + E L + V)) time for all starts and O(E L + V + E) space. L can grow exponentially. For a fixed fixture sequence of m stops and b eligible bases each, the separate accommodation comparison can enumerate up to b^m assignments, particularly with manual price overrides. Local ordering searches at most three attractions and one event per day. The final itinerary is a staged heuristic with no global optimum guarantee across all objectives.
+
+## Accommodation model introduced in 2.0
 
 Each candidate pairs one fixture with one overnight base. The transition charges the preceding rest nights, any relocation, both commuter legs and the new night. Arrival checks reserve time for luggage and stadium entry. Return checks include the default 20-minute exit, local transport and a 15-minute connection before an estimated 23:00 departure cutoff. Manchester to Liverpool uses a 55-minute rail scenario each way. The other routes retain the table estimates. No real timetable is available.
 
@@ -14,7 +24,7 @@ The match objective runs first with feasible beds included. A second pass compar
 
 Fixture nodes are chronological. Feasible transitions move forward at least one calendar day. A start must leave enough time to reach the stadium. Transitions also check estimated intercity travel, the local leg and the entry margin. For each start, candidate histories are grouped by endpoint and outstanding requirements. If two histories have the same continuation options, one that costs no more and scores at least as highly dominates the other. A predecessor chain reconstructs the chosen path. This is a resource-constrained path problem. The number of retained labels can grow substantially for larger data sets.
 
-The three objectives use different rewards and travel penalties. Their comparison uses modelled baseline costs. The graph search does not optimise post-selection price overrides. Those affect the trip ledger, dashboard and exports. Auto-selected visits may be removed when a route change leaves insufficient room. EURO trips reject new over-budget visits or edits. If earlier manual choices no longer fit, raise the cap or clear the extras. Custom stops remain user-directed.
+The four objectives use different rewards and travel penalties. Their comparison uses modelled baseline costs. The graph search does not optimise post-selection price overrides. Those affect the trip ledger, dashboard and exports. Auto-selected visits may be removed when a route change leaves insufficient room. EURO trips reject new over-budget visits or edits. If earlier manual choices no longer fit, raise the cap or clear the extras. Custom stops remain user-directed.
 
 Each day has at most three bundled attractions and one fixed event. The scheduler searches orders before and after the fixed event. It maximises visits, then minimises local travel, then favours an earlier finish. Opening hours, last entry, travel buffer, venue exit, overnight spillover and return to base affect feasibility. Automatic placement across days is heuristic. Unscheduled visits remain budgeted until removed. A fixed event that cannot be reached is explicitly flagged.
 

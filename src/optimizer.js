@@ -20,9 +20,35 @@ function move(a, b) {
 function canArrive(g, prev) {
   return arrivalTest({ ...g }, prev)
 }
+// State at a fixture: prior nights in this base, previous distinct base,
+// and whether the previous completed stay lasted a single night.
+function stayStep(p, e, policy) {
+  const nights = Math.min(3, p.run + e.days)
+  if (!e.change)
+    return { run: nights, prior: p.prior, short: p.short, units: 0 }
+  const one = nights === 1
+  const units =
+    policy.min === 0
+      ? 0
+      : 14 +
+        8 * Math.max(0, policy.min - nights) +
+        (one && p.short ? 6 : 0) +
+        (p.prior === e.to ? 8 : 0)
+  return { run: 0, prior: e.from, short: one, units }
+}
+function policyFor(mode, stay) {
+  const min = { budget: 0, balanced: 2, comfort: 3 }[stay]
+  return {
+    min,
+    factor:
+      (min === 3 ? 1.5 : 1) *
+      { count: 0.35, balanced: 1, stage: 0.06, easy: 0.025 }[mode],
+  }
+}
 function solve(list, mode) {
   list = list.flatMap(optionsFor).filter((g) => arrivalTest(g, null))
 
+  const policy = policyFor(mode, val('stayMode'))
   const max = num('days'),
     required = profile.team ? num('minGames') : 0,
     knock = $('ko').checked
@@ -30,10 +56,12 @@ function solve(list, mode) {
     favourite(g) * 100000 +
     (mode === 'count'
       ? 1000
-      : mode === 'easy'
-        ? 1
-        : { group: 3, R16: 5, QF: 7, SF: 9, Final: 12 }[g.k])
-  const penalty = { count: 1, easy: 0.45, stage: 0.2 }[mode]
+      : mode === 'balanced'
+        ? 100
+        : mode === 'easy'
+          ? 1
+          : { group: 3, R16: 5, QF: 7, SF: 9, Final: 12 }[g.k])
+  const penalty = { count: 1, balanced: 2, easy: 0.45, stage: 0.2 }[mode]
   let best = null
   const cap = num('limit') / fx,
     daily = num('daily') / fx,
@@ -47,6 +75,10 @@ function solve(list, mode) {
       return [
         {
           k,
+          days: n,
+          change: tr.change,
+          from: homeTown(a),
+          to: homeTown(b),
           extra: tr.extra + ticket[b.k] + n * daily,
           points: Math.round((weight(b) - hrs * penalty) * 1000),
           fav: favourite(b),
@@ -72,19 +104,44 @@ function solve(list, mode) {
       fav,
       ko,
       state: state(fav, ko),
+      run: 0,
+      prior: '',
+      short: false,
       prev: null,
       g: first,
     })
     for (let j = i; j < end; j++) {
       const a = list[j],
-        high = Array(8).fill(-Infinity)
+        high = new Map(),
+        bestByRequirement = Array(8).fill(-Infinity)
+      // After the next move only the previous single-night flag can differ.
+      // 16 missing-night + 8 reversal + 6 pair + 6 next pair bounds future advantage.
+      const bound = 36000 * policy.factor
       // At a fixed endpoint, cheaper paths with equal or better scores dominate.
       front[j].sort((x, y) => x.cost - y.cost || y.score - x.score)
       for (const p of front[j]) {
-        if (p.cost > cap + 1e-7 || p.score <= high[p.state]) continue
-        high[p.state] = p.score
+        if (p.score + bound < bestByRequirement[p.state]) continue
+        bestByRequirement[p.state] = Math.max(
+          bestByRequirement[p.state],
+          p.score,
+        )
+        const signature = policy.min
+          ? [p.state, p.run, p.prior, +p.short].join('|')
+          : p.state
+        if (
+          p.cost > cap + 1e-7 ||
+          p.score <= (high.get(signature) ?? -Infinity)
+        )
+          continue
+        high.set(signature, p.score)
+        const lastPenalty =
+          p.prev && policy.min
+            ? 8 * Math.max(0, policy.min - p.run - 1) +
+              (p.run === 0 && p.short ? 6 : 0)
+            : 0
         const finalScore =
           p.score -
+          Math.round(lastPenalty * policy.factor * 1000) -
           Math.round(
             ((airportMinutes[homeTown(p.g)] + access(homeTown(p.g))) *
               penalty *
@@ -105,9 +162,16 @@ function solve(list, mode) {
           if (cost > cap + 1e-7) continue
           const fav = p.fav + e.fav,
             ko = p.ko || e.ko
+          const stay = stayStep(p, e, policy)
           front[e.k].push({
+            run: stay.run,
+            prior: stay.prior,
+            short: stay.short,
             cost,
-            score: p.score + e.points,
+            score:
+              p.score +
+              e.points -
+              Math.round(stay.units * policy.factor * 1000),
             fav,
             ko,
             state: state(fav, ko),
@@ -136,6 +200,8 @@ $('demo').onclick = () => {
   $('team').value = ''
   $('team').onchange()
   $('createTrip').click()
+  if (!profile || customMode()) return
+  goal = 'balanced'
   $('days').value = 20
   $('minGames').value = 0
   $('ko').checked = true
@@ -143,6 +209,7 @@ $('demo').onclick = () => {
 }
 const goals = {
   count: 'Most matches',
+  balanced: 'Fewer moves',
   stage: 'Big stages',
   easy: 'Less travel',
 }
@@ -217,7 +284,10 @@ function build(path) {
       const checkout = plus(path[end].day, path[end].n)
       add(
         'hotel',
-        baseCity + ' · ' + diff(g.day, checkout) + ' nights',
+        baseCity +
+          ' · ' +
+          diff(g.day, checkout) +
+          (diff(g.day, checkout) === 1 ? ' night' : ' nights'),
         nightRate(bed(g)) * diff(g.day, checkout),
         baseCity + (baseCity === 'Dublin' ? ', Ireland' : ', UK'),
         '',
@@ -315,7 +385,31 @@ function removeLast() {
   $('arrival').value = x.day
   update()
 }
+function roomText() {
+  const rooms = Math.ceil(style.party / num('sharing'))
+  return (
+    rooms +
+    ' room' +
+    (rooms === 1 ? '' : 's') +
+    ' for ' +
+    style.party +
+    ' guest' +
+    (style.party === 1 ? '' : 's') +
+    '.'
+  )
+}
 function update() {
+  if (!$('guests').checkValidity())
+    return issue('Choose a whole number of guests from 1 to 20.')
+  if (log.some((x) => x.who >= num('guests'))) {
+    $('guests').value = style.party
+    moves.push(
+      'Remove payments for the departing guest in More > Split costs before reducing the group.',
+    )
+  }
+  style.party = num('guests')
+  $('party').value = style.party
+  $('roomInfo').textContent = roomText() + ' Budget is per guest.'
   if ($('pending')) $('pending').hidden = true
   draw = {}
   $('saved').innerHTML = custom.length

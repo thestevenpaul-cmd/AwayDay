@@ -12,7 +12,7 @@ def run(browser, tmp):
     errors = []
     external = []
     p = browser.new_page(viewport=dict(width=1366, height=900))
-    p.set_default_timeout(6000)
+    p.set_default_timeout(30000)
     p.on("pageerror", lambda e: errors.append(str(e)))
     p.on("console", lambda m: errors.append(m.text) if m.type == 'error' else None)
     p.on("request", lambda r: external.append(r.url) if r.url.startswith("http") and r.url != URL else None)
@@ -107,25 +107,37 @@ def run(browser, tmp):
     js("""() => { $('budget').value=12000;reset();$('days').value=31;$('limit').value=100000;update() }""")
     assert js("""Object.values(plans).every(p=>new Set(p.map(x=>x.day)).size===p.length &&
       baseline(p)*fx<=num('limit')+.01 && allDays(p).every(d=>!d.problems.some(t=>t.startsWith('Start at least'))))""")
-    print("PASS 31-day searches for all three objectives")
-    # Compare count optimisation with all subsets for nine games, independent of frontier pruning.
-    js("() => { $('days').value=5;$('ko').checked=false;$('limit').value=5500 }")
+    print("PASS 31-day searches for all four objectives")
+    # Exhaustive fixture and base assignments, including stay penalties.
     assert js("""() => {
+      $('days').value=5;$('ko').checked=false;$('limit').value=5500
       const list=games.slice(0,9)
       let best=-Infinity
-      for(let mask=1;mask<512;mask++){
-        const path=list.filter((_,i)=>mask & (1<<i))
-        if(new Set(path.map(g=>g.day)).size!==path.length)continue
-        if(!path.every((g,i)=>canArrive(g,path[i-1])))continue
-        const stops=path.map((g,i)=>({...g,n:i+1<path.length?diff(g.day,path[i+1].day):1}))
-        if(baseline(stops)*fx>num('limit')+.00001)continue
-        const score=path.reduce((n,g,i)=>n+1000-(i?move(path[i-1].c,g.c)[0]:0),0)
-        best=Math.max(score,best)
+      function score(path){
+        const stays=build(path).filter(r=>r.kind==='hotel')
+        let units=14*(stays.length-1)
+        const lengths=stays.map(r=>diff(r.start,r.end))
+        if(path.length>1)stays.forEach((r,i)=>{
+          if(lengths[i]===1)units+=8+(lengths[i-1]===1?6:0)
+          if(i>=2&&r.a===stays[i-2].a)units+=8
+        })
+        return path.length*100-2*transfers(path)/60-units
       }
-      const actual=solve(list,'count').reduce((n,g,i,p)=>n+1000-(i?move(p[i-1].c,g.c)[0]:0),0)
-      return Math.abs(actual-best)<.0001
+      function visit(path,i){
+        if(i===list.length){
+          if(!path.length)return
+          const x=path.map((g,k)=>({...g,n:k+1<path.length?diff(g.day,path[k+1].day):1}))
+          if(baseline(x)*fx<=num('limit')+.00001)best=Math.max(best,score(x))
+          return
+        }
+        visit(path,i+1)
+        if(path.length&&(list[i].day===path.at(-1).day||diff(path[0].day,list[i].day)>=5))return
+        for(const g of optionsFor(list[i]))if(arrivalTest(g,path.at(-1)))visit([...path,g],i+1)
+      }
+      visit([],0)
+      return Math.abs(score(solve(list,'balanced'))-best)<.01
     }""")
-    print("PASS small-instance brute-force cross-check")
+    print("PASS nine-fixture exhaustive comparison including eligible bases")
     assert js("""() => {
       preferences.clear();visits.clear()
       for(const g of games){

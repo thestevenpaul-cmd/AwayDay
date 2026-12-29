@@ -65,6 +65,7 @@ $('next').onclick = () => {
   step(true)
 }
 function newProfile() {
+  $('guests').value = val('party')
   style = {
     interests: checked('interests').map(Number),
     speed: num('speed'),
@@ -317,6 +318,7 @@ function restoreSaved(id) {
       .querySelectorAll('#' + k + ' input')
       .forEach((x) => (x.checked = a.checks[i].includes(x.value))),
   )
+  $('party').value = $('guests').value = style.party
   automatic = new Set(a.automatic || [])
   autoDone = new Set(a.autoDone)
   visits = new Map(a.visits.map(([k, v]) => [k, new Set(v)]))
@@ -355,7 +357,7 @@ function friends() {
   $('body').innerHTML =
     `<div class="box"><h2>Split expenses · ${n} travellers</h2>
  <div class="row"><div>Projected group total<strong>${money(groupCost())}</strong></div><div>Per traveller<strong>${money(total(items))}</strong></div></div>
- <p class="muted">Estimates assume one room per person. For shared rooms, enter your share in Prices. This separate ledger splits actual payments equally without adding them to the estimate.</p>
+ <p class="muted">${roomText()} Estimated room costs are divided equally. This separate ledger splits actual payments equally without adding them to the estimate.</p>
  <form id="pay"><label>Expense<input id="what" required maxlength="65" placeholder="Shared taxi"></label><div class="row"><label>Paid by<select id="who">${opts(paid.map((x, i) => [i, 'Traveller ' + (i + 1)]))}</select></label><label>Total (${currency})<input required id="spent" type="number" min=".01" step=".01" max="99999999"></label></div><button class="dark">Add payment</button></form></div>
  <div class="box"><h3>Paid so far · ${money(sum / 100 / fx)}</h3>${log.map((x, i) => `<p class="flex">${esc(x.what)} · Traveller ${x.who + 1} · ${money(x.cents / 100 / fx)}<button onclick="log.splice(${i},1);friends()">Remove</button></p>`).join('')}
  <hr><h3>Settle up</h3>${transfers.map((t) => '<p>' + t + '</p>').join('') || 'No transfers due.'}</div>`

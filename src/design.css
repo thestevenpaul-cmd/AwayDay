@@ -530,3 +530,8 @@ article {
 #tabs button{padding:10px 2px;min-width:0;white-space:normal}
 #moreNav:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
 @media(max-width:530px){#tabs{padding:3px}#tabs button{font-size:12px;letter-spacing:-.25px}}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cards .card{min-width:0;white-space:normal;line-height:1.45}
+.cards .metric{display:inline-block;font-size:13px;margin-top:5px}
+#roomInfo{font-size:13px;margin:5px 0 12px}
+@media(max-width:420px){.cards .card{padding:10px 4px;font-size:12px}.cards .card strong{font-size:16px}}

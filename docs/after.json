@@ -1,0 +1,30 @@
+{
+  "currency": "AED",
+  "fx": 4.8,
+  "budget": 12000,
+  "nights": 13,
+  "matches": 9,
+  "transfers": 395,
+  "changes": 2,
+  "single": 1,
+  "baselineGBP": 2393.66,
+  "total": 11698.37,
+  "visits": 4,
+  "errors": [],
+  "hotels": [
+    "London · 8 nights",
+    "Birmingham · 1 night",
+    "Cardiff · 4 nights"
+  ],
+  "fixtures": [
+    "2028-06-12 London (Tottenham)",
+    "2028-06-14 London (Wembley)",
+    "2028-06-15 London (Tottenham)",
+    "2028-06-16 London (Wembley)",
+    "2028-06-18 London (Tottenham)",
+    "2028-06-19 London (Wembley)",
+    "2028-06-20 Birmingham",
+    "2028-06-21 Cardiff",
+    "2028-06-24 Cardiff"
+  ]
+}

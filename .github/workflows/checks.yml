@@ -1,0 +1,41 @@
+name: AwayDay checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+      - name: Verify published HTML and source agree
+        run: |
+          python build.py
+          git diff --exit-code -- index.html
+          sha256sum -c SHA256SUMS
+      - name: Test standalone HTML
+        run: |
+          python tests/browser.py
+          python tests/stays.py
+          python tests/guests.py
+          python tests/compatibility.py
+          python tests/benchmark.py > /tmp/actual.json
+          diff docs/after.json /tmp/actual.json
+      - name: Test Pages-style path
+        run: |
+          mkdir -p /tmp/www/AwayDay
+          cp index.html /tmp/www/AwayDay/
+          python -m http.server 8182 --directory /tmp/www --bind 127.0.0.1 &
+          trap 'kill $!' EXIT
+          export TEST_URL=http://127.0.0.1:8182/AwayDay/index.html
+          curl --retry 5 --retry-connrefused -fsS "$TEST_URL" -o /dev/null
+          python tests/browser.py
+          python tests/stays.py

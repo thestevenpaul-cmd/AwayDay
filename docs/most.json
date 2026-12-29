@@ -1,0 +1,36 @@
+{
+  "currency": "AED",
+  "fx": 4.8,
+  "budget": 12000,
+  "nights": 14,
+  "matches": 10,
+  "transfers": 1295,
+  "changes": 7,
+  "single": 6,
+  "baselineGBP": 2487.08,
+  "total": 11937.98,
+  "visits": 7,
+  "errors": [],
+  "hotels": [
+    "Manchester · 1 night",
+    "Newcastle · 1 night",
+    "Manchester · 1 night",
+    "Liverpool · 1 night",
+    "Birmingham · 1 night",
+    "Manchester · 4 nights",
+    "Birmingham · 1 night",
+    "Cardiff · 4 nights"
+  ],
+  "fixtures": [
+    "2028-06-11 Liverpool",
+    "2028-06-12 Newcastle",
+    "2028-06-13 Manchester",
+    "2028-06-14 Liverpool",
+    "2028-06-15 Birmingham",
+    "2028-06-16 Manchester",
+    "2028-06-17 Liverpool",
+    "2028-06-20 Birmingham",
+    "2028-06-21 Cardiff",
+    "2028-06-24 Cardiff"
+  ]
+}
